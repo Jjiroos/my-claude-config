@@ -65,7 +65,7 @@ Copiés en global dans `~/.claude/skills` par `install.sh`, depuis les dépôts 
 |---|---|---|
 | `session-close.sh` | `UserPromptSubmit` | Sur « à demain », « bonne nuit »… : rappelle de mettre le plan à jour et de proposer une évolution de la config |
 | `format-python.sh` | `PostToolUse` (Write, Edit) | `ruff format` + tri des imports si le projet configure ruff |
-| `mission-gate.sh` | `Stop` | Mission en cours : `scripts/check.sh` doit passer avant de rendre la main |
+| `mission-gate.sh` | `Stop` | Mission de la session en cours : `scripts/check.sh` doit passer avant de rendre la main |
 | `notify.sh` | `Notification` (permission, attente) | Notification Windows Terminal (OSC 9) |
 
 ## Plugins
@@ -108,7 +108,7 @@ Mode `auto`. Build, tests et git local sont pré-autorisés. Push, PR, `gh api`,
 
 ### Profil autonome
 
-`CLAUDE_PROFILE=autonome ./install.sh` (conteneur `piserv-dev`) génère `~/.claude/settings.json` avec `profiles/autonome.jq` au lieu de le lier : plus de règle `ask`, les `deny` restent, le classifieur du mode `auto` juge le reste. `FORGEJO_URL`, lue dans l'environnement, déclare la forge de confiance. Voir [ADR-0004](docs/adr/0004-mission-autonome.md).
+`CLAUDE_PROFILE=autonome ./install.sh` (conteneur `piserv-dev`) génère `~/.claude/settings.json` avec `profiles/autonome.jq` au lieu de le lier : plus de règle `ask`, les `deny` restent, le classifieur du mode `auto` juge le reste, et ce qui demanderait encore un accord est refusé (`denyInsteadOfPrompting`, Claude Code ≥ 2.1.319). `FORGEJO_URL`, lue dans l'environnement, déclare la forge de confiance. Voir [ADR-0004](docs/adr/0004-mission-autonome.md).
 
 ## Maintenir
 

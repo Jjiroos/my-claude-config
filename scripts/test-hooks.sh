@@ -116,6 +116,14 @@ expect_block "check.sh absent : demandé" c "check.sh absent"
 printf 'Statut : bloquée\n' >"$repo/docs/missions/m.md"
 expect_silent "mission bloquée : arrêt permis" mission-gate.sh "$(gate_input c)"
 expect_silent "entrée illisible" mission-gate.sh "pas du json"
+printf 'exit 1\n' >"$repo/scripts/check.sh"
+printf 'Statut : en cours\nSession : autre\n' >"$repo/docs/missions/m.md"
+expect_silent "mission d'une autre session : no-op" mission-gate.sh "$(gate_input e)"
+printf 'Statut : en cours\nSession : f\n' >"$repo/docs/missions/m.md"
+expect_block "mission de cette session : contrôlée" f "ne passe pas"
+gate_input() { jq -nc --arg c "$tmp" --arg s "$1" '{hook_event_name: "Stop", session_id: $s, cwd: $c}'; }
+expect_block "session ouverte au-dessus du dépôt : contrôlée" f "$repo"
+expect_silent "au-dessus du dépôt, autre session : no-op" mission-gate.sh "$(gate_input e)"
 
 echo "→ profil autonome"
 target="$tmp/claude"
@@ -127,6 +135,7 @@ profile_install() {
 rendered="$(profile_install true)"
 profile_expect() { if jq -e "$2" <<<"$rendered" >/dev/null 2>&1; then pass "$1"; else fail "$1"; fi; }
 profile_expect "aucune règle ask" '.permissions | has("ask") | not'
+profile_expect "refus au lieu d'une demande" '.permissions.denyInsteadOfPrompting'
 profile_expect "règles deny conservées" '.permissions.deny | index("Bash(git push --force *)")'
 # shellcheck disable=SC2016 # $defaults est un littéral
 profile_expect "\$defaults gardé dans chaque liste" '[.autoMode[] | index("$defaults")] | all(. != null)'

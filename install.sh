@@ -56,6 +56,29 @@ fetch_skill() {
   return "$status"
 }
 
+# Génère $TARGET/settings.json avec profiles/$1.jq : un lien ne permet pas de retirer des règles.
+render_settings() {
+  local filter="$REPO/profiles/$1.jq" dest="$TARGET/settings.json" skip_bypass=false rendered
+  [[ -f "$filter" ]] || { echo "profil inconnu : $1" >&2; exit 2; }
+  # Accord déjà donné au mode bypass : le perdre rebloquerait le serveur au redémarrage.
+  if [[ -f "$dest" ]]; then
+    skip_bypass="$(jq '.skipDangerousModePermissionPrompt == true' "$dest")"
+  fi
+  rendered="$(jq --arg forgejo "${FORGEJO_URL:-}" --argjson skip_bypass "$skip_bypass" -f "$filter" "$REPO/settings.json")"
+  if $DRY_RUN; then
+    printf '    (dry-run) settings.json généré, profil %s\n' "$1"
+    return
+  fi
+  rm -f "$dest.tmp"
+  printf '%s\n' "$rendered" >"$dest.tmp"
+  if [[ -f "$dest" && ! -L "$dest" ]] && ! cmp -s "$dest" "$dest.tmp"; then
+    mkdir -p "$BACKUP"
+    cp "$dest" "$BACKUP/settings.json"
+  fi
+  mv -f "$dest.tmp" "$dest"
+  printf '  ✓ settings.json (profil %s)\n' "$1"
+}
+
 # Retire de $1 les liens qui pointent dans le dépôt vers une cible disparue.
 prune() {
   local dir="$1" entry
@@ -73,9 +96,14 @@ if $DRY_RUN; then echo "→ Dry-run : aucune modification"; fi
 run mkdir -p "$TARGET/skills"
 
 echo "→ Fichiers"
-for name in CLAUDE.md settings.json statusline.sh hooks; do
+for name in CLAUDE.md statusline.sh hooks; do
   link "$REPO/$name" "$TARGET/$name"
 done
+if [[ -n "${CLAUDE_PROFILE:-}" ]]; then
+  render_settings "$CLAUDE_PROFILE"
+else
+  link "$REPO/settings.json" "$TARGET/settings.json"
+fi
 
 echo "→ Skills"
 prune "$TARGET/skills"

@@ -100,7 +100,10 @@ fi
 
 if ! $REPO_ONLY; then
   echo "→ Déploiement ($TARGET)"
-  for name in CLAUDE.md settings.json statusline.sh hooks; do
+  linked=(CLAUDE.md statusline.sh hooks)
+  # Avec un profil, settings.json est généré par install.sh, pas lié.
+  [[ -n "${CLAUDE_PROFILE:-}" ]] || linked+=(settings.json)
+  for name in "${linked[@]}"; do
     [[ "$(readlink "$TARGET/$name" 2>/dev/null)" == "$REPO/$name" ]] ||
       drift "$TARGET/$name ne pointe pas vers le dépôt (lancer install.sh)"
   done

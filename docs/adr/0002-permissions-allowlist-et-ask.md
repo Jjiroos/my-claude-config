@@ -1,5 +1,7 @@
 # Permissions : mode par défaut, allowlist, `ask` sur les actions publiques
 
+> Mode passé à `auto` depuis ; le conteneur suit l'[ADR-0004](0004-mission-autonome.md).
+
 Le mode de permission reste `default`. Les commandes courantes de build, de test et de git local sont pré-autorisées. Tout ce qui publie ou agit hors du dépôt local (`git push`, `gh pr create`, `ssh`, `docker compose down`) est en `ask`, et les formes manifestement destructrices sont en `deny`. Claude Code évalue `deny`, puis `ask`, puis `allow` : un « ne plus demander » cliqué par mégarde ne peut donc pas rendre un push silencieux. La règle répétée « je valide toujours avant de pousser » devient ainsi mécanique, au lieu de dépendre de la prose.
 
 ## Considered Options

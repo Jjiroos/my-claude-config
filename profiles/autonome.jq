@@ -1,8 +1,10 @@
 # Profil « autonome » : settings.json du conteneur piserv-dev, dérivé de celui du dépôt.
 # Les règles `ask` à motif demandent une validation même en auto et en bypassPermissions :
 # elles disparaissent ici, et le classifieur du mode auto prend le relais. Les `deny` restent.
+# denyInsteadOfPrompting : ce qui demanderait encore un accord est refusé, la session continue.
 del(.permissions.ask)
 | .permissions.defaultMode = "auto"
+| .permissions.denyInsteadOfPrompting = true
 | .autoMode = {
     environment: (
       ["$defaults",

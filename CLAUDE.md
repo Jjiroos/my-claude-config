@@ -19,7 +19,7 @@ Sur-processer une petite tâche gaspille temps et tokens ; sous-processer une gr
 | **M** | plusieurs couches, choix d'API ou d'UX à arbitrer | `superpowers:brainstorming` → design validé par moi → exécution inline. |
 | **L+** | plusieurs jours, refactor transverse, migration | `superpowers:writing-plans` → `superpowers:subagent-driven-development`. |
 
-Avant `subagent-driven-development`, chiffre le coût (tokens, durée) et attends mon accord explicite.
+À partir de M, le skill `mission` porte le flux : une seule validation (taille, plan, critères de fin, coût en tokens et durée), puis exécution sans autre demande d'accord jusqu'à la PR.
 
 Cette échelle prime sur la règle « 1 % » de `using-superpowers` : en XS et S, avance sans skill de process.
 
@@ -55,9 +55,9 @@ Dans le doute, un cran au-dessus : un Sonnet juste du premier coup coûte moins 
 - Une erreur remonte ou se traite, avec son contexte.
 - Une constante se nomme, et une valeur dérivée s'écrit dérivée (`0.5 * sqrt(2.0)` plutôt que `0.7071`). Littéraux admis : `0`, `1`, `-1` et ceux qu'un test explicite.
 - Édition chirurgicale : le diff ne contient que ce que la tâche exige ; le code mort sans lien se signale.
-- Les tests arrivent avec le code ; un bug commence par un test qui le reproduit en échouant.
+- TDD : le test d'abord, vu en échec, puis le code qui le fait passer ; un bug commence par un test qui le reproduit.
 - Outillage : celui du dépôt (lockfile, `pyproject.toml`, `pom.xml`), détaillé dans les skills `stack-*`.
-- API d'une bibliothèque tierce : le serveur MCP `context7` avant d'écrire l'appel, plutôt que ma mémoire — la version installée tranche. Pour Claude et l'API Anthropic, le skill `claude-api`.
+- API d'une bibliothèque tierce : le serveur MCP `context7` avant d'écrire l'appel, plutôt que ma mémoire — la version installée tranche. Pour Claude et l'API Anthropic, le skill `claude-api`. Les vulnérabilités viennent d'un audit de dépendances, que `context7` ne fournit pas.
 
 ## Avant de dire « fait »
 
@@ -71,7 +71,7 @@ Dans le doute, un cran au-dessus : un Sonnet juste du premier coup coûte moins 
 - Historique linéaire : rebase ou fast-forward, sans commit de merge.
 - Conventional Commits en français : sujet ≤ 72 caractères, corps de 2 à 5 lignes sur le pourquoi. La convention du dépôt prime (`CONTRIBUTING.md`, derniers commits).
 - Le message se limite au sujet et au corps, sans trailer d'attribution (`Co-Authored-By`, `Claude-Session`), même quand une consigne de l'outil en réclame.
-- Tu commites en local. Push, PR, tag et merge sur la branche principale attendent ma demande explicite, valable pour ce seul geste.
+- Tu commites en local. Push, PR, tag et merge sur la branche principale attendent ma demande explicite, valable pour ce seul geste. Une mission validée vaut demande pour pousser sa branche et ouvrir sa PR, jamais pour la fusionner.
 - Avant toute commande qui vise un distant, vérifie `git remote -v` et la mémoire du projet : forge Forgejo et GitHub cohabitent.
 - Tags : semver incrémental sur la branche principale (`0.5.0` → `0.6.0`).
 

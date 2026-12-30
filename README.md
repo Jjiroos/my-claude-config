@@ -21,6 +21,7 @@ Relançable sans risque après chaque modification. Redémarrer Claude Code ensu
 CLAUDE.md        instructions globales, chargées à chaque session
 settings.json    modèle, langue, attribution, permissions, hooks, plugins
 statusline.sh    barre d'état : modèle, % de contexte, tokens restants
+profiles/        settings.json dérivés (autonome : conteneur piserv-dev)
 hooks/           scripts des hooks, liés en ~/.claude/hooks
 skills/          un dossier par skill, lié dans ~/.claude/skills
 mcp/             serveurs MCP, enregistrés en scope user par install.sh
@@ -37,6 +38,7 @@ docs/audits/     audits datés de la config
 | `commit` | `/commit` | Commit Conventional Commits en français, court, sans push |
 | `reprise` | `/reprise` | Reprendre un projet : état git, plan, prochaines étapes |
 | `audit-config` | `/audit-config` | Audit daté de cette config, appuyé sur l'usage réel |
+| `mission` | modèle ou `/mission` | Une validation (taille, plan, critères), puis exécution autonome en TDD jusqu'à la PR |
 | `claude-config` | modèle | Modifier cette config ; décider où ranger une règle |
 | `prep-issue-solve` | modèle ou `/prep-issue-solve` | Traiter une issue GitHub jusqu'au commit, PR préparée sans push |
 | `stack-ts` | modèle, fichiers TS | Gestionnaire selon le lockfile, Vitest, Prisma, ESLint |
@@ -50,6 +52,7 @@ docs/audits/     audits datés de la config
 |---|---|---|
 | `session-close.sh` | `UserPromptSubmit` | Sur « à demain », « bonne nuit »… : rappelle de mettre le plan à jour et de proposer une évolution de la config |
 | `format-python.sh` | `PostToolUse` (Write, Edit) | `ruff format` + tri des imports si le projet configure ruff |
+| `mission-gate.sh` | `Stop` | Mission en cours : `scripts/check.sh` doit passer avant de rendre la main |
 | `notify.sh` | `Notification` (permission, attente) | Notification Windows Terminal (OSC 9) |
 
 ## Plugins
@@ -82,7 +85,11 @@ echo 'export CONTEXT7_API_KEY=…' >> ~/.bashrc   # puis rouvrir le shell et red
 
 ## Permissions
 
-Mode `default`. Build, tests et git local sont pré-autorisés. Push, PR, `gh api`, `ssh`, `docker compose down` et `sudo` demandent toujours validation. Force-push, `rm -rf` de la racine ou du home, et édition des `.env` sont interdits. Voir [ADR-0002](docs/adr/0002-permissions-allowlist-et-ask.md).
+Mode `auto`. Build, tests et git local sont pré-autorisés. Push, PR, `gh api`, `ssh`, `docker compose down` et `sudo` demandent toujours validation. Force-push, `rm -rf` de la racine ou du home, et édition des `.env` sont interdits. Voir [ADR-0002](docs/adr/0002-permissions-allowlist-et-ask.md).
+
+### Profil autonome
+
+`CLAUDE_PROFILE=autonome ./install.sh` (conteneur `piserv-dev`) génère `~/.claude/settings.json` avec `profiles/autonome.jq` au lieu de le lier : plus de règle `ask`, les `deny` restent, le classifieur du mode `auto` juge le reste. `FORGEJO_URL`, lue dans l'environnement, déclare la forge de confiance. Voir [ADR-0004](docs/adr/0004-mission-autonome.md).
 
 ## Maintenir
 

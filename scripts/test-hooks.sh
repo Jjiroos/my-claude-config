@@ -82,6 +82,57 @@ expect_json "message absent : texte par défaut" notify.sh '{"hook_event_name":"
 expect_json "caractères de contrôle retirés du message" notify.sh "$(jq -nc '{message: "abc\nd"}')" \
   '.terminalSequence | ltrimstr("]9;") | rtrimstr("") | test("[\n]") | not'
 
+echo "→ mission-gate.sh"
+export TMPDIR="$tmp"
+repo="$tmp/mission"
+mkdir -p "$repo/docs/missions" "$repo/scripts" "$repo/sous-dossier"
+git -C "$repo" init -q
+gate_input() { jq -nc --arg c "$repo/sous-dossier" --arg s "$1" '{hook_event_name: "Stop", session_id: $s, cwd: $c}'; }
+expect_block() {
+  local err code
+  err="$(gate_input "$2" | "$HOOKS/mission-gate.sh" 2>&1 >/dev/null)"
+  code=$?
+  if [[ $code -eq 2 && "$err" == *"$3"* ]]; then pass "$1"; else fail "$1 (code $code, stderr : ${err:0:120})"; fi
+}
+printf 'echo "test rouge"; exit 1\n' >"$repo/scripts/check.sh"
+expect_silent "sans mission : no-op" mission-gate.sh "$(gate_input a)"
+printf 'Statut : à valider\n' >"$repo/docs/missions/m.md"
+expect_silent "mission à valider : no-op" mission-gate.sh "$(gate_input a)"
+printf 'Statut : en cours\n' >"$repo/docs/missions/m.md"
+for try in 1 2 3; do expect_block "contrôle rouge : relance $try" a "test rouge"; done
+expect_json "quatrième échec : arrêt signalé" mission-gate.sh "$(gate_input a)" '.systemMessage | contains("3 relances")'
+expect_silent "sous-agent en cours : contrôle différé" mission-gate.sh \
+  "$(gate_input b | jq -c '.background_tasks = [{id: "1", type: "subagent"}]')"
+gate_input_dev() { gate_input "$1" | jq -c '.background_tasks = [{id: "1", type: "shell"}]'; }
+if gate_input_dev d | "$HOOKS/mission-gate.sh" >/dev/null 2>&1; then
+  fail "serveur de dev en fond : contrôle maintenu"
+else
+  pass "serveur de dev en fond : contrôle maintenu"
+fi
+printf 'exit 0\n' >"$repo/scripts/check.sh"
+expect_silent "contrôle vert : arrêt permis" mission-gate.sh "$(gate_input a)"
+rm "$repo/scripts/check.sh"
+expect_block "check.sh absent : demandé" c "check.sh absent"
+printf 'Statut : bloquée\n' >"$repo/docs/missions/m.md"
+expect_silent "mission bloquée : arrêt permis" mission-gate.sh "$(gate_input c)"
+expect_silent "entrée illisible" mission-gate.sh "pas du json"
+
+echo "→ profil autonome"
+target="$tmp/claude"
+profile_install() {
+  CLAUDE_CONFIG_DIR="$target" CLAUDE_PROFILE=autonome FORGEJO_URL=https://forge.test \
+    "$REPO/install.sh" --dry-run --no-plugins >/dev/null &&
+    jq --arg forgejo https://forge.test --argjson skip_bypass "$1" -f "$REPO/profiles/autonome.jq" "$REPO/settings.json"
+}
+rendered="$(profile_install true)"
+profile_expect() { if jq -e "$2" <<<"$rendered" >/dev/null 2>&1; then pass "$1"; else fail "$1"; fi; }
+profile_expect "aucune règle ask" '.permissions | has("ask") | not'
+profile_expect "règles deny conservées" '.permissions.deny | index("Bash(git push --force *)")'
+# shellcheck disable=SC2016 # $defaults est un littéral
+profile_expect "\$defaults gardé dans chaque liste" '[.autoMode[] | index("$defaults")] | all(. != null)'
+profile_expect "Forgejo déclaré" '.autoMode.environment | any(contains("https://forge.test"))'
+profile_expect "accord bypass conservé" '.skipDangerousModePermissionPrompt'
+
 echo "→ settings.json ↔ scripts"
 while read -r command; do
   script="${command/\$HOME\/.claude\/hooks\//$HOOKS/}"

@@ -5,7 +5,7 @@ description: Modifier ma config Claude Code (CLAUDE.md global, settings, permiss
 
 # Config Claude Code — my-claude-config
 
-`~/.claude` ne contient que des liens vers la copie de travail du dépôt (cible de `readlink -f ~/.claude/CLAUDE.md`) : la branche extraite est la config active de toutes les sessions, et une modification de fichier s'applique sans réinstaller. Travaille sur une branche le temps du commit, reviens sur `main` une fois le travail intégré, et lance `./install.sh` seulement quand un skill, un hook ou un fichier racine est ajouté ou retiré.
+`~/.claude` ne contient que des liens vers la copie de travail du dépôt (cible de `readlink -f ~/.claude/CLAUDE.md`) : la branche extraite est la config active de toutes les sessions, et une modification de fichier s'applique sans réinstaller. Travaille sur une branche le temps du commit, reviens sur `main` une fois le travail intégré, et lance `./install.sh` seulement quand un skill, un hook ou un fichier racine est ajouté ou retiré. Exception : avec `CLAUDE_PROFILE` (conteneur `piserv-dev`), `settings.json` est généré depuis `profiles/` et demande `./install.sh` après chaque modification.
 
 ## Où ranger quoi
 
@@ -15,6 +15,7 @@ description: Modifier ma config Claude Code (CLAUDE.md global, settings, permiss
 | Garde-fou qui doit tenir même si le modèle l'oublie | `settings.json` : `permissions` (`deny`, `ask`) ou hook |
 | Procédure que le modèle déclenche seul | `skills/<nom>/SKILL.md`, description orientée déclencheurs |
 | Commande que je tape | `skills/<nom>/SKILL.md` avec `disable-model-invocation: true` |
+| Skill publié par un tiers | plugin dans `settings.json` s'il a une marketplace, sinon ligne dans `skills/external.tsv` |
 | Conventions d'un langage | `skills/stack-<langage>/` avec `paths` |
 | Serveur MCP pour tous mes projets | `mcp/servers.json`, enregistré en scope `user` par `install.sh` ; le secret reste en variable d'environnement |
 | Préférence ou correction propre à un projet | mémoire native du projet |

@@ -15,6 +15,22 @@ Prérequis : `claude`, `git`, `jq` ; `uv` pour le formatage Python ; `shellcheck
 
 Relançable sans risque après chaque modification. Redémarrer Claude Code ensuite.
 
+| Machine | Commande |
+|---|---|
+| Poste WSL2, hôte `piserv` | `./install.sh` |
+| Conteneur `piserv-dev` | `CLAUDE_PROFILE=autonome ./install.sh`, avec `FORGEJO_URL` exportée ([profil autonome](#profil-autonome)) |
+
+Mettre à jour une machine déjà installée :
+
+```bash
+git status -sb           # sur main, sans modification de fichiers suivis
+git pull --ff-only
+./install.sh             # même commande que dans le tableau ci-dessus
+scripts/check-drift.sh   # attendu : « Aucune dérive »
+```
+
+Puis connecter 21st.dev par `/mcp` (compte requis), une fois par machine.
+
 ## Structure
 
 ```
@@ -23,7 +39,7 @@ settings.json    modèle, langue, attribution, permissions, hooks, plugins
 statusline.sh    barre d'état : modèle, % de contexte, tokens restants
 profiles/        settings.json dérivés (autonome : conteneur piserv-dev)
 hooks/           scripts des hooks, liés en ~/.claude/hooks
-skills/          un dossier par skill, lié dans ~/.claude/skills
+skills/          un dossier par skill, lié dans ~/.claude/skills ; external.tsv liste les skills tiers
 mcp/             serveurs MCP, enregistrés en scope user par install.sh
 scripts/         vérification (check-drift, test-hooks) et mesure (usage-stats)
 docs/adr/        décisions dures à inverser
@@ -46,6 +62,16 @@ docs/audits/     audits datés de la config
 | `stack-python` | modèle, fichiers Python | uv, FastAPI, Alembic, pytest, ruff |
 | `stack-java` | modèle, fichiers Java | Maven, JUnit 5, périmètre Java 17 |
 | `stack-ue5-wsl` | modèle, projet UE5 | Build par cmd.exe, éditeur et MCP Unreal depuis WSL |
+
+### Mission
+
+Le skill `mission` prend en charge une tâche de taille M ou plus avec un seul accord, au début :
+
+1. **Cadrer** : il écrit `docs/missions/<date>-<slug>.md` dans le projet (plan, critères de fin, budget, accès testés), puis attend ma validation.
+2. **Exécuter** : en TDD. Le hook `mission-gate` relance Claude tant que `scripts/check.sh` du projet échoue, trois fois au plus. Budget atteint ou accès manquant : la mission passe en « bloquée ».
+3. **Livrer** : il pousse la branche de travail et ouvre la PR. La fusion me revient.
+
+La validation couvre le push et la PR, mais hors profil autonome les règles `ask` demandent encore confirmation à ce moment-là. Voir [ADR-0004](docs/adr/0004-mission-autonome.md).
 
 ## Skills tiers
 
@@ -82,7 +108,7 @@ Copiés en global dans `~/.claude/skills` par `install.sh`, depuis les dépôts 
 | `gsap-skills@gsap-skills` | Animations GSAP : timelines, ScrollTrigger, plugins (marketplace GitHub `greensock/gsap-skills`) |
 | `21st@21st-dev` | Recherche de composants 21st.dev ; MCP à connecter par `/mcp` (marketplace GitHub `21st-dev/magic-mcp`) |
 
-Le routage entre les deux premiers vit dans `CLAUDE.md` (« Un skill par besoin ») ; voir [ADR-0003](docs/adr/0003-superpowers-et-mattpocock-a-la-carte.md).
+Le routage entre les deux premiers vit dans `CLAUDE.md` (« Un skill par besoin ») ; voir [ADR-0003](docs/adr/0003-superpowers-et-mattpocock-a-la-carte.md). Celui des outils UI/UX vit dans le skill `ui-ux-design`.
 
 ## MCP
 
@@ -108,7 +134,7 @@ Mode `auto`. Build, tests et git local sont pré-autorisés. Push, PR, `gh api`,
 
 ### Profil autonome
 
-`CLAUDE_PROFILE=autonome ./install.sh` (conteneur `piserv-dev`) génère `~/.claude/settings.json` avec `profiles/autonome.jq` au lieu de le lier : plus de règle `ask`, les `deny` restent, le classifieur du mode `auto` juge le reste, et ce qui demanderait encore un accord est refusé (`denyInsteadOfPrompting`, Claude Code ≥ 2.1.319). `FORGEJO_URL`, lue dans l'environnement, déclare la forge de confiance. Voir [ADR-0004](docs/adr/0004-mission-autonome.md).
+`CLAUDE_PROFILE=autonome ./install.sh` (conteneur `piserv-dev`) génère `~/.claude/settings.json` avec `profiles/autonome.jq` au lieu de le lier : plus de règle `ask`, les `deny` restent, le classifieur du mode `auto` juge le reste, et ce qui demanderait encore un accord est refusé (`denyInsteadOfPrompting`, Claude Code ≥ 2.1.319). `FORGEJO_URL`, lue dans l'environnement, déclare la forge de confiance. Garder `CLAUDE_PROFILE` exportée : sans elle, `check-drift.sh` signale une fausse dérive et `install.sh` rétablit le lien. `settings.json` y est une copie : relancer `install.sh` après chaque modification. Voir [ADR-0004](docs/adr/0004-mission-autonome.md).
 
 ## Maintenir
 

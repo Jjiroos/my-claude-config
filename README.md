@@ -61,6 +61,8 @@ docs/audits/     audits datés de la config
 | `frontend-design@claude-plugins-official` | Direction visuelle des interfaces |
 | `interface-design@interface-design` | Craft d'interface produit : design, revue, deslop (marketplace GitHub `Dammyjay93/interface-design`) |
 | `clangd-lsp@claude-plugins-official` | LSP clangd pour C et C++ |
+| `impeccable@impeccable` | Design, audit et polissage de frontend ; hooks sur `SessionStart`, `Edit`/`Write` et `Stop` (marketplace GitHub `pbakaus/impeccable`) |
+| `taste-skill@taste-skill` | Sites et landing pages distinctifs, rédaction d'interface (marketplace GitHub `Leonxlnx/taste-skill`) |
 
 Le routage entre les deux premiers vit dans `CLAUDE.md` (« Un skill par besoin ») ; voir [ADR-0003](docs/adr/0003-superpowers-et-mattpocock-a-la-carte.md).
 

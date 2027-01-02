@@ -169,7 +169,9 @@
     "interface-design@interface-design": true,
     "clangd-lsp@claude-plugins-official": true,
     "impeccable@impeccable": true,
-    "taste-skill@taste-skill": true
+    "taste-skill@taste-skill": true,
+    "gsap-skills@gsap-skills": true,
+    "21st@21st-dev": true
   },
   "extraKnownMarketplaces": {
     "interface-design": {
@@ -188,6 +190,18 @@
       "source": {
         "source": "github",
         "repo": "Leonxlnx/taste-skill"
+      }
+    },
+    "gsap-skills": {
+      "source": {
+        "source": "github",
+        "repo": "greensock/gsap-skills"
+      }
+    },
+    "21st-dev": {
+      "source": {
+        "source": "github",
+        "repo": "21st-dev/magic-mcp"
       }
     },
     "claude-plugins-official": {

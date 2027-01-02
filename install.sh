@@ -44,6 +44,18 @@ link() {
   printf '  ✓ %s\n' "$rel"
 }
 
+# Copie dans $3 le dossier $2 du dépôt GitHub $1, sans télécharger le reste du dépôt.
+fetch_skill() {
+  local source="$1" path="$2" dest="$3" clone status=0
+  clone="$(mktemp -d)"
+  git clone --quiet --depth 1 --filter=blob:none --sparse "https://github.com/$source.git" "$clone" </dev/null &&
+    git -C "$clone" sparse-checkout set "$path" </dev/null &&
+    [[ -f "$clone/$path/SKILL.md" ]] &&
+    cp -r "$clone/$path" "$dest" || status=1
+  rm -rf "$clone"
+  return "$status"
+}
+
 # Retire de $1 les liens qui pointent dans le dépôt vers une cible disparue.
 prune() {
   local dir="$1" entry
@@ -71,6 +83,18 @@ for dir in "$REPO"/skills/*/; do
   name="$(basename "$dir")"
   link "$REPO/skills/$name" "$TARGET/skills/$name"
 done
+
+echo "→ Skills tiers (skills/external.tsv)"
+while IFS=$'\t' read -r source path; do
+  name="$(basename "$path")"
+  if [[ -e "$TARGET/skills/$name" ]]; then
+    printf '  = skills/%s\n' "$name"
+  elif run fetch_skill "$source" "$path" "$TARGET/skills/$name"; then
+    printf '  ✓ skills/%s\n' "$name"
+  else
+    printf '  ⚠ skills/%s : échec depuis %s, relancer install.sh\n' "$name" "$source" >&2
+  fi
+done <"$REPO/skills/external.tsv"
 
 echo "→ Hook git du dépôt (pre-commit : check-drift)"
 if [[ "$(git -C "$REPO" config --get core.hooksPath || true)" == ".githooks" ]]; then

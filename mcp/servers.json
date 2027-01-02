@@ -6,6 +6,14 @@
       "headers": {
         "Authorization": "Bearer ${CONTEXT7_API_KEY}"
       }
+    },
+    "motion": {
+      "type": "http",
+      "url": "https://mcp.motion.dev"
+    },
+    "ui-skills": {
+      "type": "http",
+      "url": "https://www.ui-skills.com/mcp"
     }
   }
 }

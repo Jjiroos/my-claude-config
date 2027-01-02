@@ -39,10 +39,23 @@ docs/audits/     audits datés de la config
 | `audit-config` | `/audit-config` | Audit daté de cette config, appuyé sur l'usage réel |
 | `claude-config` | modèle | Modifier cette config ; décider où ranger une règle |
 | `prep-issue-solve` | modèle ou `/prep-issue-solve` | Traiter une issue GitHub jusqu'au commit, PR préparée sans push |
+| `ui-ux-design` | modèle ou `/ui-ux-design` | Point d'entrée UI/UX : quelle direction, quels composants, quelle animation parmi les outils installés |
 | `stack-ts` | modèle, fichiers TS | Gestionnaire selon le lockfile, Vitest, Prisma, ESLint |
 | `stack-python` | modèle, fichiers Python | uv, FastAPI, Alembic, pytest, ruff |
 | `stack-java` | modèle, fichiers Java | Maven, JUnit 5, périmètre Java 17 |
 | `stack-ue5-wsl` | modèle, projet UE5 | Build par cmd.exe, éditeur et MCP Unreal depuis WSL |
+
+## Skills tiers
+
+Copiés en global dans `~/.claude/skills` par `install.sh`, depuis les dépôts GitHub listés dans `skills/external.tsv`. Mise à jour : supprimer le dossier du skill, puis relancer `install.sh`.
+
+| Skill | Dépôt GitHub |
+|---|---|
+| `shadcn` | `shadcn-ui/ui` |
+| `magic-ui` | `magicuidesign/magicui` |
+| `react-bits` | `DavidHDev/react-bits` |
+| `fluid-functionalism` | `mickadesign/fluid-functionalism` |
+| `motion` | `motiondivision/ai-kit` (contenu servi par le MCP `motion`) |
 
 ## Hooks
 
@@ -63,6 +76,8 @@ docs/audits/     audits datés de la config
 | `clangd-lsp@claude-plugins-official` | LSP clangd pour C et C++ |
 | `impeccable@impeccable` | Design, audit et polissage de frontend ; hooks sur `SessionStart`, `Edit`/`Write` et `Stop` (marketplace GitHub `pbakaus/impeccable`) |
 | `taste-skill@taste-skill` | Sites et landing pages distinctifs, rédaction d'interface (marketplace GitHub `Leonxlnx/taste-skill`) |
+| `gsap-skills@gsap-skills` | Animations GSAP : timelines, ScrollTrigger, plugins (marketplace GitHub `greensock/gsap-skills`) |
+| `21st@21st-dev` | Recherche de composants 21st.dev ; MCP à connecter par `/mcp` (marketplace GitHub `21st-dev/magic-mcp`) |
 
 Le routage entre les deux premiers vit dans `CLAUDE.md` (« Un skill par besoin ») ; voir [ADR-0003](docs/adr/0003-superpowers-et-mattpocock-a-la-carte.md).
 
@@ -71,6 +86,8 @@ Le routage entre les deux premiers vit dans `CLAUDE.md` (« Un skill par besoin 
 | Serveur | Endpoint | Rôle |
 |---|---|---|
 | `context7` | `https://mcp.context7.com/mcp` (HTTP) | Doc et exemples à jour d'une bibliothèque tierce, par version |
+| `motion` | `https://mcp.motion.dev` (HTTP) | Doc, exemples et skills d'animation Motion, sans compte |
+| `ui-skills` | `https://www.ui-skills.com/mcp` (HTTP) | Catalogue de skills d'interface, sans compte |
 
 Déclarés dans `mcp/servers.json` au format standard `mcpServers` (portable vers un autre client, cf. [ADR-0001](docs/adr/0001-config-claude-dediee-compatible-my-multi-cli-config.md)). `install.sh` les enregistre en scope `user`, c'est-à-dire dans `~/.claude.json`, donc actifs dans tous mes projets : `settings.json` n'accepte pas de bloc `mcpServers`.
 

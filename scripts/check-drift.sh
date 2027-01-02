@@ -64,6 +64,10 @@ while read -r name; do
   (( ${#description} <= MAX_DESCRIPTION_CHARS )) || drift "skill $name : description de ${#description} caractères (plafond $MAX_DESCRIPTION_CHARS)"
 done <<<"$skills"
 
+echo "→ Skills tiers"
+external_skills="$(cut -f2 "$REPO/skills/external.tsv" | xargs -n1 basename)"
+compare "skill tiers" "README § Skills tiers" "$external_skills" "$(readme_names "Skills tiers")"
+
 echo "→ Hooks"
 hook_files="$(find "$REPO/hooks" -maxdepth 1 -type f -name '*.sh' -printf '%f\n')"
 hook_refs="$(jq -r '.hooks // {} | .[][] | .hooks[] | .command' "$REPO/settings.json" | grep -oE '[a-z0-9-]+\.sh')"
@@ -104,6 +108,9 @@ if ! $REPO_ONLY; then
     [[ "$(readlink "$TARGET/skills/$name" 2>/dev/null)" == "$REPO/skills/$name" ]] ||
       drift "skill $name non déployé (lancer install.sh)"
   done <<<"$skills"
+  while read -r name; do
+    [[ -f "$TARGET/skills/$name/SKILL.md" ]] || drift "skill tiers $name non installé (lancer install.sh)"
+  done <<<"$external_skills"
   for entry in "$TARGET"/skills/*; do
     if [[ -L "$entry" && ! -e "$entry" ]]; then
       drift "lien mort : $entry"
